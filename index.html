@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Albion Crafting Calculator</title>
+<meta name="description" content="Kalkulator profit crafting Albion Online: resep dari data game, harga market live server Asia, pajak Premium/Non-Premium, RRR, dan perbandingan jual bahan vs craft.">
+<meta name="theme-color" content="#12100d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div>
+      <h1>Albion Crafting Calculator</h1>
+      <p class="mut">Resep dari data game · harga market server Asia · pajak &amp; RRR otomatis</p>
+    </div>
+    <div class="top-ctl">
+      <span class="lbl">Status akun</span>
+      <div class="seg" role="group" aria-label="Status Premium">
+        <button id="premOn" aria-pressed="true">Premium</button>
+        <button id="premOff" aria-pressed="false">Non-Premium</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap layout">
+<div class="col" id="colL">
+
+  <section class="card" id="secSearch">
+    <div class="head"><span class="n">1</span><div><h2>Pilih item</h2><p class="mut sm">Kategori → family → item, atau langsung ketik namanya.</p></div></div>
+    <input id="q" type="search" placeholder="Cari nama, mis. Kingmaker, T6.2 bow, pine planks" autocomplete="off" aria-label="Cari item">
+    <div class="crumb" id="crumb"></div>
+    <div id="results"><div class="empty" id="loadMsg">Memuat database item…</div></div>
+  </section>
+
+  <section class="card" id="secItem">
+    <div class="head"><span class="n">2</span><div><h2>Informasi produk</h2></div></div>
+    <div id="itemBox"><div class="empty">Pilih item untuk melihat resep crafting.</div></div>
+  </section>
+
+  <section class="card" id="secMat">
+    <div class="head"><span class="n">3</span><div><h2>Bahan crafting</h2><p class="mut sm">Harga beli = modal. Harga jual = nilai jika bahan dijual langsung.</p></div></div>
+    <div class="grid2">
+      <label class="f">Jumlah crafting (kali)<input id="crafts" inputmode="numeric" value="1"></label>
+      <div class="f out" id="outInfo"></div>
+    </div>
+    <div id="matBox"><div class="empty">Belum ada item dipilih.</div></div>
+    <div class="row">
+      <button id="fillSell" type="button">Samakan harga jual bahan dengan harga beli</button>
+    </div>
+    <p class="mut sm" id="matSrc"></p>
+  </section>
+
+  <section class="card" id="secSell">
+    <div class="head"><span class="n">4</span><div><h2>Harga jual hasil crafting</h2></div></div>
+    <div class="grid2">
+      <label class="f">Harga jual per item (silver)<input id="sellPrice" inputmode="decimal" placeholder="mis. 85000 atau 85k"></label>
+      <label class="f">Jumlah item dijual<input id="sellQty" inputmode="numeric" placeholder="otomatis = output"></label>
+      <label class="f">Kota market<select id="city"></select></label>
+      <div class="f"><span>Metode penjualan</span>
+        <div class="seg full" role="group" aria-label="Metode penjualan"><button id="mInst" aria-pressed="true">Instant Sell</button><button id="mOrd" aria-pressed="false">Sell Order</button></div>
+      </div>
+    </div>
+    <label class="check"><input type="checkbox" id="noMarket"> Item tidak bisa dijual di Marketplace (harga = nilai estimasi, tanpa pajak)</label>
+    <p class="mut sm" id="sellSrc"></p>
+
+    <div class="sub">
+      <div class="row between">
+        <div><h3>Harga market live</h3><p class="mut sm">Albion Online Data Project · server Asia · kota terpilih</p></div>
+        <button class="pri" id="btnFetch" type="button">Ambil harga</button>
+      </div>
+      <label class="check"><input type="checkbox" id="autoFetch"> Ambil otomatis setiap kali memilih item atau mengganti kota</label>
+      <p class="sm" id="impMsg"></p>
+      <details>
+        <summary>Detail sumber &amp; impor manual</summary>
+        <div class="stack-sm">
+          <p class="mut sm">Bahan dibeli di <i>sell_price_min</i> (beli instan). Hasil crafting dan nilai jual bahan mengikuti metode: Instant Sell → <i>buy_price_max</i>, Sell Order → <i>sell_price_min</i>. Data bersifat crowdsource; harga lebih dari 24 jam ditandai kuning.</p>
+          <div id="apiUrl" class="code mut">Pilih item dulu.</div>
+          <div class="row"><button id="btnCopyUrl" type="button">Salin URL API</button></div>
+          <label class="f">Tempel JSON dari URL API (jika ambil otomatis gagal)<textarea id="paste" placeholder='[{"item_id":"T4_PLANKS","city":"Caerleon",...}]'></textarea></label>
+          <div class="row"><button id="btnParse" type="button">Terapkan JSON</button></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section class="card" id="secRrr">
+    <div class="head"><span class="n">5</span><div><h2>Resource Return Rate</h2></div></div>
+    <div class="row">
+      <div class="seg" role="group" aria-label="Focus"><button id="fNo" aria-pressed="true">Tanpa Focus</button><button id="fYes" aria-pressed="false">Dengan Focus</button></div>
+      <div class="seg" role="group" aria-label="Mode RRR"><button id="rBonus" aria-pressed="true">Dari bonus</button><button id="rMan" aria-pressed="false">Manual %</button></div>
+    </div>
+    <div id="rrrBonus" class="stack-sm">
+      <div class="grid2">
+        <label class="f">Bonus dasar kota (%)<input id="bBase" inputmode="decimal"></label>
+        <label class="f">Bonus spesialisasi kota (%)<input id="bCity" inputmode="decimal"></label>
+        <label class="f">Bonus Focus (%)<input id="bFocus" inputmode="decimal"></label>
+        <label class="f">Bonus lain, mis. event (%)<input id="bExtra" inputmode="decimal"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="hasCity"> Kota crafting ini punya bonus untuk kategori item ini</label>
+      <p class="mut sm">RRR = 1 − 1 / (1 + total bonus). Angka awal 18% / 15% / 59% adalah nilai umum komunitas untuk royal city. Cocokkan dengan jendela crafting di game; Caerleon, hideout, island, dan event punya angka sendiri.</p>
+    </div>
+    <div id="rrrMan" class="grid2" hidden>
+      <label class="f">RRR tanpa Focus (%)<input id="mNo" inputmode="decimal"></label>
+      <label class="f">RRR dengan Focus (%)<input id="mYes" inputmode="decimal"></label>
+    </div>
+    <div class="stats" id="rrrOut"></div>
+  </section>
+
+  <section class="card" id="secData">
+    <div class="head"><div><h2>Riwayat &amp; data</h2><p class="mut sm">Tersimpan di browser ini. Ekspor untuk cadangan atau pindah perangkat.</p></div></div>
+    <div class="row">
+      <button class="pri" id="btnSave" type="button">Simpan kalkulasi</button>
+      <button id="btnReset" type="button">Reset kalkulasi</button>
+    </div>
+    <div class="row">
+      <button id="btnExport" type="button">Ekspor data</button>
+      <label class="btn" for="impFile">Impor data</label><input type="file" id="impFile" accept="application/json,.json" hidden>
+      <button id="btnClearHist" type="button" class="ghost">Hapus riwayat</button>
+    </div>
+    <div id="hist"></div>
+  </section>
+</div>
+
+<div class="col" id="colR">
+  <section class="card dashcard" id="secDash">
+    <div class="head"><div><h2>Dashboard</h2><p class="mut sm" id="dItem">Belum ada item.</p></div></div>
+    <div class="dash">
+      <div><span>Total modal</span><b class="num" id="dModal">–</b></div>
+      <div><span>Pendapatan bersih</span><b class="num" id="dNet">–</b></div>
+      <div><span>Net profit</span><b class="num" id="dProfit">–</b></div>
+      <div><span>ROI</span><b class="num" id="dRoi">–</b></div>
+    </div>
+    <div class="verdict v-wait" id="dVerdict">Lengkapi data</div>
+    <p class="sm" id="missing"></p>
+  </section>
+
+  <section class="card" id="secCalc">
+    <div class="head"><span class="n">6</span><div><h2>Kalkulasi crafting</h2></div></div>
+    <div class="grid2">
+      <label class="f">Biaya crafting station<input id="station" inputmode="decimal" placeholder="lihat di jendela crafting"></label>
+      <label class="f">Biaya tambahan<input id="extra" inputmode="decimal" placeholder="transport, dll."></label>
+    </div>
+    <table class="ct"><tbody id="calcBody"></tbody></table>
+    <p class="mut sm" id="taxInfo"></p>
+  </section>
+
+  <section class="card" id="secCmp">
+    <div class="head"><span class="n">7</span><div><h2>Jual bahan vs craft</h2></div></div>
+    <table class="ct"><thead><tr><th></th><th>Sell Materials</th><th>Craft &amp; Sell</th></tr></thead><tbody id="cmpBody"></tbody></table>
+    <p class="mut sm">Kedua skenario berangkat dari bahan yang sama di harga beli. Bahan yang kembali lewat RRR tetap milik Anda, jadi modal crafting dihitung dari bahan yang benar-benar habis.</p>
+  </section>
+
+  <section class="card" id="secReco">
+    <div class="head"><span class="n">8</span><div><h2>Rekomendasi</h2></div></div>
+    <div class="verdict v-wait" id="rVerdict">Lengkapi data</div>
+    <div id="rText" class="sm"></div>
+  </section>
+</div>
+</main>
+
+<footer class="wrap foot" id="foot">Data item &amp; resep: ao-data/ao-bin-dumps. Harga: Albion Online Data Project. Bukan produk resmi Sandbox Interactive.</footer>
+
+<div id="bar"><div><span class="mut">Net profit</span><b class="num" id="bProfit">–</b></div><div class="r"><span class="mut" id="bVerdict">Lengkapi data</span><b class="num" id="bRoi"></b></div></div>
+<div id="toast" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
